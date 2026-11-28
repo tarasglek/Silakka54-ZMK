@@ -1,0 +1,73 @@
+diff --git a/Kconfig b/Kconfig
+index c977010..545b3bc 100644
+--- a/Kconfig
++++ b/Kconfig
+@@ -1,7 +1,7 @@
+ config ZMK_ANALOG_STICK
+ 	bool "ZMK Analog Stick Driver"
+ 	default y
+-	depends on DT_HAS_ZMK_ANALOG_STICK_ENABLED || DT_HAS_ZMK_ANALOG_STICK_LISTENER_ENABLED
++	depends on DT_HAS_ZMK_ANALOG_STICK_ENABLED || DT_HAS_ZMK_ANALOG_STICK_LISTENER_ENABLED || DT_HAS_ZMK_ANALOG_STICK_SPLIT_ENABLED
+ 	select ADC
+ 	select GPIO
+ 	select INPUT
+diff --git a/dts/bindings/zmk,analog-stick-listener.yaml b/dts/bindings/zmk,analog-stick-listener.yaml
+index 12e2db3..286a30d 100644
+--- a/dts/bindings/zmk,analog-stick-listener.yaml
++++ b/dts/bindings/zmk,analog-stick-listener.yaml
+@@ -11,6 +11,13 @@ properties:
+     required: true
+     description: Reference to the zmk,analog-stick device to listen to.
+ 
++  emit-input-events:
++    type: boolean
++    description: |
++      Mouse mode reports INPUT_REL_X/Y events from this listener node instead
++      of writing HID directly, so a zmk,input-listener with device = <&this>
++      can run input processors on them. Scroll mode still writes HID.
++
+ child-binding:
+   description: Per-layer mode configuration.
+ 
+diff --git a/src/analog_stick/input_listener.c b/src/analog_stick/input_listener.c
+index 8a2fd70..68b1f47 100644
+--- a/src/analog_stick/input_listener.c
++++ b/src/analog_stick/input_listener.c
+@@ -95,6 +95,9 @@ struct listener_data {
+     /* Scroll mode state — Q16.16 sub-tick accumulators */
+     q16_t scroll_acc_x;
+     q16_t scroll_acc_y;
++
++    /* emit-input-events: mouse mode reports REL events from this device */
++    const struct device *emit_dev;
+ };
+ 
+ /* -------------------------------------------------------------------------- */
+@@ -299,7 +302,11 @@ static void process_mouse_mode(struct listener_data *data,
+     data->mouse_acc_x -= (q16_t)((uint32_t)(int32_t)px << Q16_SHIFT);
+     data->mouse_acc_y -= (q16_t)((uint32_t)(int32_t)py << Q16_SHIFT);
+ 
+-    if (px != 0 || py != 0) {
++    if ((px != 0 || py != 0) && data->emit_dev) {
++        /* K_NO_WAIT: this runs in the input thread, never block on its queue */
++        input_report_rel(data->emit_dev, INPUT_REL_X, px, false, K_NO_WAIT);
++        input_report_rel(data->emit_dev, INPUT_REL_Y, py, true, K_NO_WAIT);
++    } else if (px != 0 || py != 0) {
+         zmk_analog_stick_hid_move_add(px, py);
+ #if IS_ENABLED(CONFIG_ZMK_ANALOG_STICK_HID_FLUSH_PER_STICK)
+         zmk_analog_stick_hid_flush();
+@@ -455,7 +462,13 @@ static void input_handler(const struct listener_config *config,
+         .layer_configs = layer_configs_##n,                                     \
+     };                                                                         \
+                                                                                \
+-    static struct listener_data listener_data_##n = {};                        \
++    COND_CODE_1(DT_INST_PROP(n, emit_input_events),                            \
++                (DEVICE_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,  \
++                                       CONFIG_INPUT_INIT_PRIORITY, NULL);), ()) \
++    static struct listener_data listener_data_##n = {                          \
++        .emit_dev = COND_CODE_1(DT_INST_PROP(n, emit_input_events),            \
++                                (DEVICE_DT_INST_GET(n)), (NULL)),              \
++    };                                                                         \
+                                                                                \
+     ANALOG_STICK_INPUT_CB_SIG(analog_stick_input_handler_##n) {                 \
+         input_handler(&listener_config_##n, &listener_data_##n, evt);          \

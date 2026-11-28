@@ -1,9 +1,14 @@
 #include "silakka54-dongle-transform.dtsi"
 #include <dt-bindings/analog-stick/modes.h>
+#include <input/processors.dtsi>
 
 /* Right-half analog stick: proxy for its split events (reg matches the right
  * half's zmk,input-split node) and the mouse listener with the blend curve.
  * invert-x/invert-y live on the stick node in the right-half overlay.
+ * Mouse mode emits REL events from stick_listener (emit-input-events, see
+ * patches/analog-stick-input-events.patch); stick_mouse_input runs them
+ * through zip_temp_layer so stick motion turns on the mouse layer (5) and
+ * J/K/L become clicks. Layer 6 (scroll) switches the stick to scroll.
  */
 / {
     split_inputs {
@@ -19,6 +24,7 @@
     stick_listener: stick_listener {
         compatible = "zmk,analog-stick-listener";
         device = <&stick_split>;
+        emit-input-events;
 
         mouse {
             layers = <0>;
@@ -27,7 +33,24 @@
             mouse-max-speed = <20>;
             mouse-linear-percent = <20>;
         };
+
+        scroll {
+            layers = <6>;
+            mode = <ANALOG_STICK_MODE_SCROLL>;
+            scroll-divisor = <400>;
+        };
     };
+
+    stick_mouse_input: stick_mouse_input {
+        compatible = "zmk,input-listener";
+        device = <&stick_listener>;
+        input-processors = <&zip_temp_layer 5 500>;
+    };
+};
+
+&zip_temp_layer {
+    require-prior-idle-ms = <200>;
+    excluded-positions = <31 32 33>;
 };
 
 /* ONLY nice!nano UF2 Bootloader 0.6.0 without SoftDevice (S140).
