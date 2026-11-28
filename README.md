@@ -106,6 +106,21 @@ How to use it:
 
 Status: experimental. Calibration values are placeholders (centre 2048, endpoints 0/4095) and still need to be measured; fine movements are still twitchy.
 
+Pinout (back view of the right-half controller):
+
+| Wire | Pad (silkscreen) | nRF52840 | Role |
+|---|---|---|---|
+| White | GND (right side, pin 3) | GND | Ground |
+| Black | 022 / D4 (right side, pin 7) | P0.22 | Power enable, pulse-read |
+| Purple | 029 / D20 (left side, pin 6) | P0.29, AIN5 | X axis |
+| Gray | 031 / D21 (left side, pin 5) | P0.31, AIN7 | Y axis |
+
+3D model (mounts the stick board on the right half):
+
+- Source: [`docs/joystick/psp_adapter.scad`](docs/joystick/psp_adapter.scad)
+- Print file: [`docs/joystick/psp_adapter.stl`](docs/joystick/psp_adapter.stl)
+- Preview: ![PSP adapter preview](docs/joystick/previews.png)
+
 ### Screenshot behavior
 
 - `TD(0)`: tap `PrintScreen`, double-tap `M2` (Shift+Alt+PrintScreen)
