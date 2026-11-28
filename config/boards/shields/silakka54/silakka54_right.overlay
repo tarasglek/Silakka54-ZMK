@@ -1,6 +1,7 @@
 #include "silakka54.dtsi"
 #include <zephyr/dt-bindings/adc/adc.h>
 #include <zephyr/dt-bindings/adc/nrf-saadc.h>
+#include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
 
 &default_transform {
     col-offset = <6>;
@@ -37,7 +38,9 @@
         deadzone-percent = <8>;
         invert-x;
         invert-y;
-        enable-gpios = <&pro_micro 4 GPIO_ACTIVE_HIGH>;
+        // D4 = P0.22, referenced on &gpio0 directly: the pro_micro gpio-map only
+        // passes the low 6 flag bits, so the drive-strength flag would not fit.
+        enable-gpios = <&gpio0 22 (GPIO_ACTIVE_HIGH | NRF_GPIO_DRIVE_H0H1)>; // high drive for the stick supply
         pulse-read;
         // read-turn-on-time left at the driver default.
         wait-period-idle = <100>;

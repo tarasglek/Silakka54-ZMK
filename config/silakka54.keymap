@@ -88,24 +88,28 @@
 
         combo_hj_left {
             timeout-ms = <50>;
+            layers = <0 1 2 3 4 6>; /* not on mouse layer 5: J/K are clicks */
             key-positions = <30 31>;
             bindings = <&kp LEFT>;
         };
 
         combo_ju_up {
             timeout-ms = <50>;
+            layers = <0 1 2 3 4 6>; /* not on mouse layer 5: J/K are clicks */
             key-positions = <31 19>;
             bindings = <&kp UP>;
         };
 
         combo_jk_right {
             timeout-ms = <50>;
+            layers = <0 1 2 3 4 6>; /* not on mouse layer 5: J/K are clicks */
             key-positions = <31 32>;
             bindings = <&kp RIGHT>;
         };
 
         combo_jm_down {
             timeout-ms = <50>;
+            layers = <0 1 2 3 4 6>; /* not on mouse layer 5: J/K are clicks */
             key-positions = <31 43>;
             bindings = <&kp DOWN>;
         };
@@ -117,7 +121,7 @@
         layer_0 {
             display-name = "base";
             bindings = <
-&kp ESCAPE        &fn_lt 5 N1   &scroll_2_lt &kp N3      &alt_4_f4   &kp N5       &kp N6       &kp N7      &kp N8      &fn_lt 6 N9 &fn_lt 5 N0 &kp BACKSPACE
+&kp ESCAPE        &kp N1        &scroll_2_lt &kp N3      &alt_4_f4   &kp N5       &kp N6       &kp N7      &kp N8      &fn_lt 6 N9 &fn_lt 5 N0 &kp BACKSPACE
 &kp GRAVE         &kp Q         &kp W       &kp E       &kp R       &kp T        &kp Y        &kp U       &kp I       &kp O       &kp P       &kp BSLH
 &kp LSHIFT        &kp A         &kp S       &kp D       &kp F       &kp G        &kp H        &kp J       &kp K       &kp L       &kp SQT     &kp LGUI
 &alt_semi_tab     &kp Z         &kp X       &kp C       &kp V       &kp B        &kp N        &kp M       &kp COMMA   &kp DOT     &kp FSLH    &kp TAB
@@ -172,11 +176,11 @@
         layer_mouse {
             display-name = "mouse";
             bindings = <
-&trans            &trans           &trans           &trans       &trans       &trans       &trans       &trans      &trans      &trans      &trans      &trans
-&trans            &trans           &trans           &trans       &trans       &trans       &trans       &trans      &trans      &trans      &trans      &trans
-&trans            &mmv MOVE_UP     &mkp LCLK        &mkp MCLK    &mkp RCLK    &trans       &trans       &mkp LCLK   &mkp MCLK   &mkp RCLK   &mmv MOVE_UP &trans
-&trans            &mmv MOVE_DOWN   &mmv MOVE_LEFT   &mmv MOVE_RIGHT &trans    &trans       &trans       &trans      &mmv MOVE_LEFT &mmv MOVE_RIGHT &mmv MOVE_DOWN &trans
-                                          &trans            &trans           &trans       &trans      &trans       &trans
+&trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans
+&trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans
+&trans      &trans      &trans      &trans      &trans      &trans      &trans      &mkp LCLK   &mkp MCLK   &mkp RCLK   &trans      &trans
+&trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans      &trans
+                                          &trans      &trans      &trans      &trans      &trans      &trans
             >;
         };
 

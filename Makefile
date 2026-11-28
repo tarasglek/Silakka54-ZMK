@@ -29,7 +29,7 @@ test:
 
 deps: $(DEPS_STAMP)
 
-$(DEPS_STAMP):
+$(DEPS_STAMP): $(wildcard patches/*.patch)
 	mkdir -p $(ARTIFACTS_DIR) $(CACHE_DIR)/zephyr $(CACHE_DIR)/ccache
 	$(DOCKER_RUN) 'set -euo pipefail; \
 		git config --global --add safe.directory "*" || true; \
