@@ -8,6 +8,7 @@ on:
       - "config/**"
       - "Makefile"
       - "module/**"
+      - "patches/**"
       - "tests/**"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "config/**"
       - "Makefile"
       - "module/**"
+      - "patches/**"
       - "tests/**"
   workflow_dispatch:
 
@@ -41,7 +43,7 @@ jobs:
             tools
             .cache
           # Cache dependencies/compiler results, never snippet-bearing build trees.
-          key: ${{ runner.os }}-zmk-deps-v2-${{ hashFiles('config/west.yml', 'Makefile') }}
+          key: ${{ runner.os }}-zmk-deps-v2-${{ hashFiles('config/west.yml', 'Makefile', 'patches/**') }}
           restore-keys: |
             ${{ runner.os }}-zmk-deps-v2-
 

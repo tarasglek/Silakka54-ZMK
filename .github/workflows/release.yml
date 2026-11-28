@@ -19,7 +19,26 @@ jobs:
 
   build:
     needs: test
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@45de943485ac009660037eb81a7265e1cafe2b4e
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Build through this repo's Makefile so the driver patches in patches/
+      # are applied. ZMK's reusable build-user-config workflow does not apply them.
+      - name: Build firmware
+        run: make build
+
+      - name: Fix workspace ownership
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" \
+            .west modules optional zephyr zmk tools build .cache artifacts || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: artifacts/*.uf2
 
   package:
     name: Package release assets
