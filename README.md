@@ -104,6 +104,18 @@ While holding `2` or `9`, the same mirrored physical clusters become scroll cont
 
 Scroll uses ZMK mouse scroll bindings on the same physical shape as the mouse layer. It repeats while held, but keeps constant-speed behavior (`&msc` configured without a ramp) instead of the mouse layer's precise-then-fast acceleration curve.
 
+### PSP joystick (experimental)
+
+What it is: a PSP analog stick on the right half. X and Y connect to D20 and D21 (silkscreen 029 and 031). Its power comes from D4 (silkscreen 022), switched on only during each read.
+
+How to use it:
+
+- Move the stick to move the cursor.
+- Hold `0` for the mouse layer. While the stick is moving, `J / K / L` are Left / Middle / Right click.
+- Hold `9` to scroll with the stick.
+
+Status: experimental and not tested on hardware. Calibration values are placeholders (centre 2048, endpoints 0/4095) and still need to be measured.
+
 ### Screenshot behavior
 
 - `TD(0)`: tap `PrintScreen`, double-tap `M2` (Shift+Alt+PrintScreen)
