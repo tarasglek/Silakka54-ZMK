@@ -1,0 +1,67 @@
+diff --git a/dts/bindings/zmk,analog-stick-listener.yaml b/dts/bindings/zmk,analog-stick-listener.yaml
+index 44ff9ca..12e2db3 100644
+--- a/dts/bindings/zmk,analog-stick-listener.yaml
++++ b/dts/bindings/zmk,analog-stick-listener.yaml
+@@ -75,6 +75,13 @@ child-binding:
+       default: 15
+       description: Maximum cursor speed in pixels per poll cycle (mouse mode).
+ 
++    mouse-linear-percent:
++      type: int
++      default: 100
++      description: |
++        Mouse speed curve blend, percent. 100 = linear ramp (default, unchanged).
++        Lower values bend the curve up: shape = t*(a + (1-a)*t), a = value/100.
++
+     scroll-divisor:
+       type: int
+       default: 4
+diff --git a/src/analog_stick/input_listener.c b/src/analog_stick/input_listener.c
+index 789d530..8a2fd70 100644
+--- a/src/analog_stick/input_listener.c
++++ b/src/analog_stick/input_listener.c
+@@ -55,6 +55,7 @@ struct layer_config {
+     /* Mouse mode */
+     int32_t mouse_min_speed;
+     int32_t mouse_max_speed;
++    int32_t mouse_linear_percent; /* 100 = linear ramp; lower bends the curve up */
+ 
+     /* Scroll mode */
+     int32_t scroll_divisor;
+@@ -267,6 +268,15 @@ static void process_mouse_mode(struct listener_data *data,
+     q16_t speed;
+     if (mag <= 1) {
+         speed = (q16_t)((uint32_t)min_spd << Q16_SHIFT);
++    } else if (lcfg->mouse_linear_percent < 100) {
++        /* Blend: shape = t*(a + (1-a)*t), t = (mag-1)/126 in Q16, a = percent/100 */
++        q16_t t = (q16_t)(((int32_t)(mag - 1) << Q16_SHIFT) / 126);
++        int32_t a_pct = lcfg->mouse_linear_percent;
++        q16_t w = (q16_t)(((int64_t)a_pct * Q16_ONE) / 100) +
++                  q16_mul((q16_t)(((int64_t)(100 - a_pct) * Q16_ONE) / 100), t);
++        q16_t shape = q16_mul(t, w);
++        speed = (q16_t)((uint32_t)min_spd << Q16_SHIFT) +
++                (q16_t)((int64_t)(max_spd - min_spd) * shape);
+     } else {
+         /* Linear interpolation */
+         speed = (q16_t)((uint32_t)min_spd << Q16_SHIFT) +
+@@ -419,7 +429,8 @@ static void input_handler(const struct listener_config *config,
+         .switch_activation_point = DT_PROP(node, switch_activation_point),   \
+         .switch_hysteresis = DT_PROP(node, switch_hysteresis),               \
+         .mouse_min_speed = DT_PROP(node, mouse_min_speed),                     \
+-        .mouse_max_speed = DT_PROP(node, mouse_max_speed),                     \
++        .mouse_max_speed = DT_PROP(node, mouse_max_speed),  \
++        .mouse_linear_percent = DT_PROP_OR(node, mouse_linear_percent, 100),                     \
+         .scroll_divisor = DT_PROP(node, scroll_divisor),                       \
+     },
+ 
+@@ -429,7 +440,9 @@ static void input_handler(const struct listener_config *config,
+     BUILD_ASSERT(DT_PROP(node, mouse_min_speed) <= 32767,                      \
+                  "mouse-min-speed must be <= 32767 to avoid Q16 overflow");    \
+     BUILD_ASSERT(DT_PROP(node, mouse_max_speed) <= 32767,                      \
+-                 "mouse-max-speed must be <= 32767 to avoid Q16 overflow");
++                 "mouse-max-speed must be <= 32767 to avoid Q16 overflow");    \
++    BUILD_ASSERT(DT_PROP_OR(node, mouse_linear_percent, 100) <= 100,           \
++                 "mouse-linear-percent must be <= 100");
+ 
+ #define LISTENER_INST(n)                                                       \
+     DT_INST_FOREACH_CHILD(n, CHILD_LAYER_VALIDATE)                                                       \

@@ -35,6 +35,8 @@ $(DEPS_STAMP):
 		git config --global --add safe.directory "*" || true; \
 		[ -d .west ] || west init -l config; \
 		west update --fetch-opt=--filter=tree:0; \
+		git -C zmk-driver-analog-stick checkout -- .; \
+		for p in patches/analog-stick-*.patch; do git -C zmk-driver-analog-stick apply "/work/$$p"; done; \
 		if west help 2>/dev/null | grep -q "zephyr-export"; then west zephyr-export; fi'
 	mkdir -p $(dir $(DEPS_STAMP))
 	touch $(DEPS_STAMP)
@@ -45,7 +47,7 @@ build-left: $(DEPS_STAMP)
 		git config --global --add safe.directory "*" || true; \
 		[ -d .west ] || west init -l config; \
 		if west help 2>/dev/null | grep -q "zephyr-export"; then west zephyr-export; fi; \
-		west build -p always -s zmk/app -d $(BUILD_DIR)/silakka54_left -b nice_nano -- -DZMK_CONFIG=/work/config -DSHIELD="silakka54_left nice_view_adapter nice_view"; \
+		west build -p always -s zmk/app -d $(BUILD_DIR)/silakka54_left -b nice_nano//zmk -- -DZMK_CONFIG=/work/config -DSHIELD="silakka54_left nice_view_adapter nice_view"; \
 		cp $(BUILD_DIR)/silakka54_left/zephyr/zmk.uf2 /work/$(ARTIFACTS_DIR)/silakka54_left.uf2'
 
 build-right: $(DEPS_STAMP)
@@ -54,7 +56,7 @@ build-right: $(DEPS_STAMP)
 		git config --global --add safe.directory "*" || true; \
 		[ -d .west ] || west init -l config; \
 		if west help 2>/dev/null | grep -q "zephyr-export"; then west zephyr-export; fi; \
-		west build -p always -s zmk/app -d $(BUILD_DIR)/silakka54_right -b nice_nano -- -DZMK_CONFIG=/work/config -DSHIELD="silakka54_right nice_view_adapter nice_view"; \
+		west build -p always -s zmk/app -d $(BUILD_DIR)/silakka54_right -b nice_nano//zmk -- -DZMK_CONFIG=/work/config -DSHIELD="silakka54_right nice_view_adapter nice_view"; \
 		cp $(BUILD_DIR)/silakka54_right/zephyr/zmk.uf2 /work/$(ARTIFACTS_DIR)/silakka54_right.uf2'
 
 build-dongle: $(DEPS_STAMP)
@@ -63,7 +65,7 @@ build-dongle: $(DEPS_STAMP)
 		git config --global --add safe.directory "*" || true; \
 		[ -d .west ] || west init -l config; \
 		if west help 2>/dev/null | grep -q "zephyr-export"; then west zephyr-export; fi; \
-		west build -p always -s zmk/app -d $(BUILD_DIR)/silakka54_dongle_nosd -b nice_nano -S studio-rpc-usb-uart -- -DZMK_CONFIG=/work/config -DZMK_EXTRA_MODULES=/work/module -DSHIELD="silakka54_dongle_nosd"; \
+		west build -p always -s zmk/app -d $(BUILD_DIR)/silakka54_dongle_nosd -b nice_nano//zmk -S studio-rpc-usb-uart -- -DZMK_CONFIG=/work/config -DZMK_EXTRA_MODULES=/work/module -DSHIELD="silakka54_dongle_nosd"; \
 		cp $(BUILD_DIR)/silakka54_dongle_nosd/zephyr/zmk.uf2 /work/$(ARTIFACTS_DIR)/silakka54_dongle_nosd.uf2'
 
 build-reset: $(DEPS_STAMP)
@@ -72,7 +74,7 @@ build-reset: $(DEPS_STAMP)
 		git config --global --add safe.directory "*" || true; \
 		[ -d .west ] || west init -l config; \
 		if west help 2>/dev/null | grep -q "zephyr-export"; then west zephyr-export; fi; \
-		west build -p always -s zmk/app -d $(BUILD_DIR)/settings_reset -b nice_nano -- -DZMK_CONFIG=/work/config -DSHIELD="settings_reset"; \
+		west build -p always -s zmk/app -d $(BUILD_DIR)/settings_reset -b nice_nano//zmk -- -DZMK_CONFIG=/work/config -DSHIELD="settings_reset"; \
 		cp $(BUILD_DIR)/settings_reset/zephyr/zmk.uf2 /work/$(ARTIFACTS_DIR)/settings_reset.uf2'
 
 keymap-yaml:

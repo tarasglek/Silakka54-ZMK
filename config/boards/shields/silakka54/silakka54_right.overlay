@@ -1,4 +1,6 @@
 #include "silakka54.dtsi"
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/adc/nrf-saadc.h>
 
 &default_transform {
     col-offset = <6>;
@@ -13,4 +15,74 @@
         , <&pro_micro 18 GPIO_ACTIVE_HIGH>
         , <&pro_micro 19 GPIO_ACTIVE_HIGH>
         ;
+};
+
+/* Analog stick: X on D20 (P0.29/AIN5), Y on D21 (P0.31/AIN7), GND on the
+ * right-edge GND, + on D4 (P0.22) so the stick is powered only during reads.
+ */
+/ {
+    stick: stick {
+        compatible = "zmk,analog-stick";
+        io-channels = <&adc 1>, <&adc 2>;
+        // PLACEHOLDERS: measure rest centre and travel limits on the real
+        // stick (CONFIG_ZMK_ANALOG_STICK_LOG_LEVEL_DBG=y logs raw ADC).
+        // Auto-centre is off: with pulse-read the stick is unpowered when
+        // the boot-time centre sample would be taken.
+        x-min = <0>;
+        x-center = <2048>;
+        x-max = <4095>;
+        y-min = <0>;
+        y-center = <2048>;
+        y-max = <4095>;
+        deadzone-percent = <8>;
+        invert-x;
+        invert-y;
+        enable-gpios = <&pro_micro 4 GPIO_ACTIVE_HIGH>;
+        pulse-read;
+        // read-turn-on-time left at the driver default.
+        wait-period-idle = <100>;
+        wait-period-active = <10>;
+    };
+
+    /* Forward stick events to the dongle over the BLE split link.
+     * ZMK's own zmk,input-split is used instead of the driver's
+     * zmk,analog-stick-split: at ZMK ce8d9a36 the BLE split service only
+     * creates input-event characteristics for zmk,input-split nodes, and the
+     * central only dispatches to zmk,input-split proxies, so events sent via
+     * zmk,analog-stick-split are dropped. reg must match the dongle node.
+     */
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        stick_split: stick_split@0 {
+            compatible = "zmk,input-split";
+            device = <&stick>;
+            reg = <0>;
+        };
+    };
+};
+
+&adc {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+
+    channel@1 {
+        reg = <1>;
+        zephyr,gain = "ADC_GAIN_1_4";
+        zephyr,reference = "ADC_REF_VDD_1_4";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+        zephyr,input-positive = <NRF_SAADC_AIN5>; // D20 / P0.29: X
+        zephyr,resolution = <12>;
+    };
+
+    channel@2 {
+        reg = <2>;
+        zephyr,gain = "ADC_GAIN_1_4";
+        zephyr,reference = "ADC_REF_VDD_1_4";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+        zephyr,input-positive = <NRF_SAADC_AIN7>; // D21 / P0.31: Y
+        zephyr,resolution = <12>;
+    };
 };

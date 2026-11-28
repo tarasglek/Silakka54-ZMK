@@ -1,0 +1,13 @@
+diff --git a/Kconfig b/Kconfig
+index f4f4cc7..c977010 100644
+--- a/Kconfig
++++ b/Kconfig
+@@ -1,7 +1,7 @@
+ config ZMK_ANALOG_STICK
+ 	bool "ZMK Analog Stick Driver"
+ 	default y
+-	depends on DT_HAS_ZMK_ANALOG_STICK_ENABLED
++	depends on DT_HAS_ZMK_ANALOG_STICK_ENABLED || DT_HAS_ZMK_ANALOG_STICK_LISTENER_ENABLED
+ 	select ADC
+ 	select GPIO
+ 	select INPUT

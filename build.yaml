@@ -2,14 +2,14 @@
 # For more info, see https://docs.zmk.dev/docs/customization/clean-room
 
 include:
-  - board: nice_nano
+  - board: nice_nano//zmk
     shield: silakka54_left nice_view_adapter nice_view
-  - board: nice_nano
+  - board: nice_nano//zmk
     shield: silakka54_right nice_view_adapter nice_view
-  - board: nice_nano
+  - board: nice_nano//zmk
     shield: silakka54_dongle_nosd
     snippet: studio-rpc-usb-uart
     artifact-name: silakka54_dongle_nosd
     cmake-args: -DZMK_EXTRA_MODULES=${GITHUB_WORKSPACE}/module
-  - board: nice_nano
+  - board: nice_nano//zmk
     shield: settings_reset

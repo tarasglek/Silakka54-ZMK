@@ -1,4 +1,34 @@
 #include "silakka54-dongle-transform.dtsi"
+#include <dt-bindings/analog-stick/modes.h>
+
+/* Right-half analog stick: proxy for its split events (reg matches the right
+ * half's zmk,input-split node) and the mouse listener with the blend curve.
+ * invert-x/invert-y live on the stick node in the right-half overlay.
+ */
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        stick_split: stick_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+        };
+    };
+
+    stick_listener: stick_listener {
+        compatible = "zmk,analog-stick-listener";
+        device = <&stick_split>;
+
+        mouse {
+            layers = <0>;
+            mode = <ANALOG_STICK_MODE_MOUSE>;
+            mouse-min-speed = <0>;
+            mouse-max-speed = <20>;
+            mouse-linear-percent = <20>;
+        };
+    };
+};
 
 /* ONLY nice!nano UF2 Bootloader 0.6.0 without SoftDevice (S140).
  * Confirmed dongle serial: 9334726186A3C03E; application vectors at 0x1000.
