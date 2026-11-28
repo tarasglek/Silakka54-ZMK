@@ -44,7 +44,7 @@
     stick_mouse_input: stick_mouse_input {
         compatible = "zmk,input-listener";
         device = <&stick_listener>;
-        input-processors = <&zip_temp_layer 5 500>;
+        input-processors = <&zip_temp_layer 5 1000>;
     };
 };
 
