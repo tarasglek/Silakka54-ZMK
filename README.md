@@ -40,14 +40,13 @@ The keymap includes 7 active layers:
 | 2 | `nav` | Navigation layer (arrows + Alt+Tab + Alt+F4) |
 | 3 | `desktop-move` | Desktop-move layer (Ctrl+Alt arrows) |
 | 4 | `onehand-mirror` | One-shot mirrored right-hand typing layer |
-| 5 | `mouse` | Hold-on-`1`/`0` mouse layer for cursor movement and buttons |
+| 5 | `mouse` | Mouse buttons on `J / K / L`; on while the stick moves or `0` is held |
 | 6 | `scroll` | Hold-on-`2`/`9` scroll layer with mirrored wheel controls |
 
 ## Features
 
 ### Hold-tap layer access
 
-- `1`: tap for `1`, hold for the `mouse` layer.
 - `0`: tap for `0`, hold for the `mouse` layer.
 - `2`: tap for `2` (still `Alt+F2` when `Alt` is held), hold for the `scroll` layer.
 - `9`: tap for `9`, hold for the `scroll` layer.
@@ -82,16 +81,7 @@ Output selection is silent. Selecting USB does not turn Bluetooth off; Bluetooth
 
 ### Mouse and scroll layers
 
-While holding `1` or `0`, mirrored alpha clusters become mouse controls on both halves:
-
-- Left hand:
-  - `A / Z / X / C` -> Up / Down / Left / Right cursor movement
-  - `S / D / F` -> Left / Middle / Right mouse button
-- Right hand:
-  - `'` / `/` / `,` / `.` -> Up / Down / Left / Right cursor movement
-  - `J / K / L` -> Left / Middle / Right mouse button
-
-Mouse movement uses ZMK mouse movement bindings, so it continues while held. The move curve is tuned for a precise start that ramps toward a faster top speed after roughly 300ms (`ZMK_POINTING_DEFAULT_MOVE_VAL=1400`, `&mmv` acceleration exponent `2`, `time-to-max-speed-ms=300`, `delay-ms=0`). Mouse buttons use ZMK mouse key press behavior, so holds map to press/release semantics.
+While the mouse layer is active, `J / K / L` are Left / Middle / Right mouse button. Every other key is unchanged. The layer is active while `0` is held, or after the PSP joystick moves (see below). Cursor movement comes from the joystick only.
 
 While holding `2` or `9`, the same mirrored physical clusters become scroll controls:
 
@@ -102,7 +92,7 @@ While holding `2` or `9`, the same mirrored physical clusters become scroll cont
   - `'` / `/` / `,` / `.` -> Scroll Up / Down / Left / Right
   - `J / K / L` -> Left / Middle / Right mouse button
 
-Scroll uses ZMK mouse scroll bindings on the same physical shape as the mouse layer. It repeats while held, but keeps constant-speed behavior (`&msc` configured without a ramp) instead of the mouse layer's precise-then-fast acceleration curve.
+Scroll uses ZMK mouse scroll bindings. It repeats while held at constant speed (`&msc` configured without a ramp).
 
 ### PSP joystick (experimental)
 
@@ -111,10 +101,10 @@ What it is: a PSP analog stick on the right half. X and Y connect to D20 and D21
 How to use it:
 
 - Move the stick to move the cursor.
-- Hold `0` for the mouse layer. While the stick is moving, `J / K / L` are Left / Middle / Right click.
-- Hold `9` to scroll with the stick.
+- Moving the stick turns on the mouse layer: `J / K / L` are Left / Middle / Right click. It turns off 1 s after the stick stops, or when any other key is pressed. Holding `0` also turns it on.
+- Hold `9` or `2` to scroll with the stick.
 
-Status: experimental and not tested on hardware. Calibration values are placeholders (centre 2048, endpoints 0/4095) and still need to be measured.
+Status: experimental. Calibration values are placeholders (centre 2048, endpoints 0/4095) and still need to be measured; fine movements are still twitchy.
 
 ### Screenshot behavior
 
